@@ -1,0 +1,4 @@
+# Local development only (copy to .cargo/config.toml, which is git-ignored):
+# build against a local Ferrocord checkout instead of the git dependency.
+[patch."https://github.com/FerroApps/Ferrocord"]
+ferrocord-plugin-sdk = { path = "/path/to/Ferrocord/crates/ferrocord-plugin-sdk" }

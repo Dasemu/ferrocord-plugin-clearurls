@@ -1,0 +1,27 @@
+[package]
+name = "ferrocord-plugin-clearurls"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "ClearURLs for Ferrocord: strips tracking parameters from links in the messages you send"
+license = "MIT"
+publish = false
+
+[lib]
+name = "clearurls"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ferrocord-plugin-sdk = { git = "https://github.com/FerroApps/Ferrocord", branch = "development" }
+
+[dev-dependencies]
+# Host-side check that the built .wasm loads under the documented limits
+# (same engine and features as Ferrocord itself).
+wasmi = { version = "2.0.2", default-features = false, features = ["std", "validate", "auto-dispatch"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

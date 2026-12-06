@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --check
+      - name: clippy (wasm32)
+        run: cargo clippy --release --target wasm32-unknown-unknown -- -D warnings
+      - name: clippy (host, tests)
+        run: cargo clippy --all-targets -- -D warnings
+      - name: build the package
+        run: ./build.sh
+      - name: unit tests + load the built wasm under the plugin limits
+        run: cargo test
+        env:
+          CLEARURLS_EXPECT_WASM: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clearurls-ferroplug
+          path: dist/*

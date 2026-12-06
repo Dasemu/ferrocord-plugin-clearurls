@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: tag matches plugin.toml
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml | head -n1)
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} != plugin.toml v$v"; exit 1; }
+      - name: build and test
+        run: |
+          ./build.sh
+          cargo test
+        env:
+          CLEARURLS_EXPECT_WASM: "1"
+      - name: publish
+        run: gh release create "${GITHUB_REF_NAME}" dist/*.ferroplug dist/*.ferroplug.sha256 --title "${GITHUB_REF_NAME}" --notes-file <(sed -n "/^## \[${GITHUB_REF_NAME#v}\]/,/^## \[/p" CHANGELOG.md | sed '$d') --verify-tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

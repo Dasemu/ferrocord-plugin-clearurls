@@ -1,0 +1,41 @@
+id = "clearurls"
+name = "ClearURLs"
+version = "1.0.0"
+author = "Dasemu"
+description = "Strips tracking parameters (utm_*, fbclid, gclid, si, Amazon ref/tag, ...) from links in the messages you send. Pure and offline."
+api_version = 1
+permissions = ["transform_outgoing"]
+
+[[settings]]
+key = "enabled"
+type = "bool"
+label = "Clean links"
+description = "Remove tracking parameters from http(s) links in outgoing messages."
+default = true
+
+[[settings]]
+key = "extra_params"
+type = "string"
+label = "Extra parameters to strip"
+description = "Comma-separated names removed from every link, e.g. ref, campaign_*  (a trailing * matches a prefix)."
+default = ""
+max_len = 500
+
+[[settings]]
+key = "allowlist"
+type = "string"
+label = "Allowlist domains"
+description = "Comma-separated domains whose links are never touched (subdomains included), e.g. example.com, example.org"
+default = ""
+max_len = 500
+
+[[settings]]
+key = "clean_protected"
+type = "bool"
+label = "Also clean code and <links>"
+description = "Off: links inside `code`, code blocks and <angle brackets> are sent exactly as typed."
+default = false
+
+[[commands]]
+name = "clearurls"
+description = "/clearurls test <url> shows the cleaned link"
