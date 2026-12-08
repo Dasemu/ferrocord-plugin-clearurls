@@ -1,6 +1,6 @@
 id = "clearurls"
 name = "ClearURLs"
-version = "1.0.0"
+version = "1.1.0"
 author = "Dasemu"
 description = "Strips tracking parameters (utm_*, fbclid, gclid, si, Amazon ref/tag, ...) from links in the messages you send. Pure and offline."
 api_version = 1
@@ -35,6 +35,13 @@ type = "bool"
 label = "Also clean code and <links>"
 description = "Off: links inside `code`, code blocks and <angle brackets> are sent exactly as typed."
 default = false
+
+[[settings]]
+key = "notify"
+type = "bool"
+label = "Notify when links are cleaned"
+description = "Show a short toast after a send that cleaned links, e.g. \"2 links cleaned\"."
+default = true
 
 [[commands]]
 name = "clearurls"

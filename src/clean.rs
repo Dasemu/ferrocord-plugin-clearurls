@@ -96,9 +96,15 @@ pub const MAX_LINKS: usize = 100;
 
 /// Cleans every eligible link in `text`. `None` when nothing changed.
 pub fn clean_text(text: &str, cfg: &Config) -> Option<String> {
+    clean_text_counted(text, cfg).map(|(out, _)| out)
+}
+
+/// Like [`clean_text`], also returning how many links were changed.
+pub fn clean_text_counted(text: &str, cfg: &Config) -> Option<(String, usize)> {
     if text.len() > MAX_TEXT_BYTES {
         return None;
     }
+    let mut changed = 0;
     let mut out = String::with_capacity(text.len());
     let mut i = 0;
     let mut links = 0;
@@ -130,7 +136,11 @@ pub fn clean_text(text: &str, cfg: &Config) -> Option<String> {
             links += 1;
             let token_end = rest.find(is_url_end).unwrap_or(rest.len());
             let url = trim_trailing(&rest[..token_end]);
-            out.push_str(&clean_url(url, cfg));
+            let cleaned = clean_url(url, cfg);
+            if cleaned != url {
+                changed += 1;
+            }
+            out.push_str(&cleaned);
             out.push_str(&rest[url.len()..token_end]);
             i += token_end;
             continue;
@@ -138,7 +148,7 @@ pub fn clean_text(text: &str, cfg: &Config) -> Option<String> {
         out.push(c);
         i += c.len_utf8();
     }
-    (out != text).then_some(out)
+    (out != text).then_some((out, changed))
 }
 
 /// Length of a code fence, code span or `<http...>` starting at `rest`.

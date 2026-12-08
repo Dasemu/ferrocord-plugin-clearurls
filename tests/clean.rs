@@ -1,7 +1,7 @@
 //! Host-side unit tests of the pure cleaning logic.
 
 use clearurls::clean::{Config, clean_text, clean_url};
-use clearurls::command::reply;
+use clearurls::command::{Lang, notice, reply};
 
 fn c(s: &str) -> String {
     let cfg = Config::default();
@@ -444,27 +444,33 @@ fn empty_and_odd_inputs() {
 fn test_command_replies() {
     let cfg = Config::default();
     assert_eq!(
-        reply("test https://youtu.be/a?si=1&t=5", &cfg),
+        reply("test https://youtu.be/a?si=1&t=5", &cfg, Lang::En),
         "Cleaned: https://youtu.be/a?t=5"
     );
     assert_eq!(
-        reply("test https://a.com/ok", &cfg),
+        reply("test https://a.com/ok", &cfg, Lang::En),
         "Nothing to remove: https://a.com/ok"
     );
-    assert_eq!(reply("test hello", &cfg), "No http(s) link found.");
-    assert_eq!(reply("", &cfg), "Usage: /clearurls test <url>");
-    assert_eq!(reply("test", &cfg), "Usage: /clearurls test <url>");
     assert_eq!(
-        reply("clean https://a.com", &cfg),
+        reply("test hello", &cfg, Lang::En),
+        "No http(s) link found."
+    );
+    assert_eq!(reply("", &cfg, Lang::En), "Usage: /clearurls test <url>");
+    assert_eq!(
+        reply("test", &cfg, Lang::En),
+        "Usage: /clearurls test <url>"
+    );
+    assert_eq!(
+        reply("clean https://a.com", &cfg, Lang::En),
         "Usage: /clearurls test <url>"
     );
     // The test works on `<...>` links too, and is cut to the toast limit.
     assert_eq!(
-        reply("TEST <https://a.com/?fbclid=1>", &cfg),
+        reply("TEST <https://a.com/?fbclid=1>", &cfg, Lang::En),
         "Cleaned: <https://a.com/>"
     );
     let long = format!("test https://a.com/{}?fbclid=1", "x".repeat(400));
-    let out = reply(&long, &cfg);
+    let out = reply(&long, &cfg, Lang::En);
     assert_eq!(out.chars().count(), 200);
     assert!(out.ends_with('…'));
 }
@@ -487,4 +493,21 @@ fn link_count_is_bounded() {
         out,
         format!("{}{}", "https://a.com/ ".repeat(MAX_LINKS), one.repeat(5))
     );
+}
+
+#[test]
+fn spanish_command_and_notice() {
+    let cfg = Config::default();
+    assert_eq!(
+        reply("test https://youtu.be/a?si=1", &cfg, Lang::Es),
+        "Limpio: https://youtu.be/a"
+    );
+    assert_eq!(
+        reply("test https://a.com/ok", &cfg, Lang::Es),
+        "Nada que quitar: https://a.com/ok"
+    );
+    assert_eq!(reply("", &cfg, Lang::Es), "Uso: /clearurls test <url>");
+    assert_eq!(notice(1, Lang::Es), "1 enlace limpiado");
+    assert_eq!(notice(3, Lang::Es), "3 enlaces limpiados");
+    assert_eq!(notice(3, Lang::En), "3 links cleaned");
 }
