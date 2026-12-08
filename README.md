@@ -43,13 +43,20 @@ sends anything on its own.
 | Extra parameters to strip (`extra_params`) | empty | Comma-separated names removed from every link. A trailing `*` matches a prefix: `ref, campaign_*`. |
 | Allowlist domains (`allowlist`) | empty | Comma-separated domains whose links are never touched (subdomains included): `example.com, example.org`. |
 | Also clean code and `<links>` (`clean_protected`) | off | Clean links inside code spans, code blocks and `<...>` too. |
+| Notify when links are cleaned (`notify`) | on | Toast after a send that cleaned links: "2 links cleaned" / "2 enlaces limpiados". |
 
 ## Command
 
 `/clearurls test <url>` shows a toast with the cleaned link (or "Nothing to remove").
+Messages are in English or Spanish, following Ferrocord's language.
 It never sends anything. The toast is the only output the host offers a command
 without extra permissions; inserting into the composer would need the `composer`
 permission, which this plugin does not ask for.
+
+## Requirements
+
+Requires Ferrocord 0.23.0 or newer (the send notice and the app language are new in
+that version; older versions refuse the plugin).
 
 ## Install
 

@@ -152,6 +152,16 @@ impl Plugin {
         (Some(out), used)
     }
 
+    fn transform_full(&mut self, text: &str) -> TransformOutput {
+        let input = abi::encode(&TransformInput {
+            channel_id: 1,
+            text: text.into(),
+        })
+        .unwrap();
+        let (out, _) = self.run(hook::TRANSFORM, &input, 20_000_000);
+        abi::decode(&out.expect("transform output")).unwrap()
+    }
+
     fn transform(&mut self, text: &str) -> (Option<String>, u64) {
         let input = abi::encode(&TransformInput {
             channel_id: 1,
@@ -211,4 +221,13 @@ fn wasm_command_toasts_a_cleaned_link() {
     .unwrap();
     p.run(hook::COMMAND, &input, 100_000_000);
     assert_eq!(p.store.data().toasts, ["Cleaned: https://x.com/u/status/1"]);
+}
+
+#[test]
+fn wasm_transform_carries_a_notice() {
+    let Some(mut p) = load() else { return };
+    let out = p.transform_full("a https://e.com/?utm_x=1 b https://e.com/?fbclid=2");
+    assert_eq!(out.notice.as_deref(), Some("2 links cleaned"));
+    let out = p.transform_full("https://e.com/ok");
+    assert_eq!(out, TransformOutput::default());
 }
