@@ -15,6 +15,5 @@ Thanks for helping. The plugin is small on purpose: pure Rust, one permission
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - To build against a local Ferrocord checkout copy `.cargo/config.toml.example`
   to `.cargo/config.toml` (git-ignored) and fix the path.
-- Releasing: bump `version` in `Cargo.toml` and `plugin.toml`, add a CHANGELOG
-  entry, tag `vX.Y.Z`. The release workflow attaches the `.ferroplug` and its
-  `.sha256`.
+- Branch from `development` as `feat/*` or `fix/*` and open the PR against `development`.
+  The version is bumped automatically (see the Git workflow section in `CLAUDE.md`), never by hand.  The release workflow attaches the `.ferroplug` and its `.sha256`.
