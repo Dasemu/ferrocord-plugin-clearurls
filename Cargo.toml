@@ -1,6 +1,6 @@
 [package]
 name = "ferrocord-plugin-clearurls"
-version = "1.1.1"
+version = "1.1.2"
 edition = "2024"
 rust-version = "1.88"
 description = "ClearURLs for Ferrocord: strips tracking parameters from links in the messages you send"
